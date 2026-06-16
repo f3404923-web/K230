@@ -1,32 +1,49 @@
-# Voice alert module
-try:
-    import audio
-except ImportError:
-    audio = None
+import time
 
 class VoiceAlert:
-    def __init__(self, wav_path=None):
+    def __init__(self, wav_path=None, pwm_pin=22):
         self.wav_path = wav_path
-        self.player = None
-        if audio:
-            self.player = audio.Audio()
+        self.pwm_pin = pwm_pin
+        self._player = None
 
-    def play(self, wav_path=None):
-        path = wav_path or self.wav_path
-        if not path:
-            return
-        if self.player:
-            self.player.play(path)
-        else:
-            print("[VOICE]", path)
-
-    def beep(self):
-        # PWM buzzer fallback
-        from machine import Pin, PWM
+        # Try audio module (CANMV K230)
         try:
-            buzzer = PWM(Pin(22), freq=2000, duty=50)
-            import time
-            time.sleep(0.3)
+            import audio
+            self._player = audio.Audio()
+            self._player.volume(80)
+        except ImportError:
+            self._player = None
+
+    def play_wav(self, path=None):
+        path = path or self.wav_path
+        if self._player and path:
+            try:
+                self._player.play(path)
+                return
+            except Exception:
+                pass
+        # fallback: beep
+        self.beep()
+
+    def beep(self, duration=300):
+        if self._player:
+            try:
+                self._player.play_tone(2000, duration)
+                return
+            except Exception:
+                pass
+        # PWM buzzer fallback
+        try:
+            from machine import Pin, PWM
+            buzzer = PWM(Pin(self.pwm_pin), freq=2000, duty=512)
+            time.sleep_ms(duration)
             buzzer.deinit()
-        except:
-            print("[VOICE] beep")
+        except Exception:
+            print("[ALERT] beep")
+
+    def announce(self):
+        self.beep(200)
+        time.sleep_ms(100)
+        self.beep(200)
+        time.sleep_ms(100)
+        self.beep(400)

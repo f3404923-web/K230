@@ -1,31 +1,45 @@
-# Behavior state machine
 class BehaviorStateMachine:
     IDLE = 0
     TRACKING = 1
     ALERT = 2
 
-    def __init__(self, config):
+    def __init__(self):
         self.state = self.IDLE
-        self.config = config
+        self._frame_count = 0
 
-    def update(self, tracks):
+    def update(self, tracks, head_down_threshold, cooldown_frames):
+        self._frame_count += 1
+
         if not tracks:
             self.state = self.IDLE
-            return None
+            return []
+
         alerts = []
-        for tid, track in tracks.items():
-            if track["alerted"]:
+        for tid, t in tracks.items():
+            if t.get("alerted", False):
                 continue
-            track["total"] += 1
-            if track.get("head_down", False):
-                track["head_down"] += 1
+            if t.get("head_down", False):
+                t["head_down_count"] = t.get("head_down_count", 0) + 1
             else:
-                track["head_down"] = max(0, track["head_down"] - 1)
-            if track["head_down"] >= self.config.HEAD_DOWN_THRESHOLD:
+                t["head_down_count"] = max(0, t.get("head_down_count", 0) - 2)
+
+            if t["head_down_count"] >= head_down_threshold:
                 alerts.append(tid)
-                track["alerted"] = True
-                track["head_down"] = 0
+                t["alerted"] = True
+                t["head_down_count"] = 0
                 self.state = self.ALERT
-        if not alerts and tracks:
+
+        if alerts:
+            self.state = self.ALERT
+        elif tracks:
             self.state = self.TRACKING
+
+        # Cooldown: reset alerted flag after N frames
+        for tid, t in tracks.items():
+            if t.get("alerted", False) and t.get("_cooldown", 0) > cooldown_frames:
+                t["alerted"] = False
+                t["_cooldown"] = 0
+            elif t.get("alerted", False):
+                t["_cooldown"] = t.get("_cooldown", 0) + 1
+
         return alerts
