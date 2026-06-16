@@ -1,0 +1,8 @@
+# K230 Pedestrian Phone Detection
+canmv-k230-dev-skill/
+*.pyc
+__pycache__/
+.DS_Store
+*.kmodel
+*.wav
+*.onnx
