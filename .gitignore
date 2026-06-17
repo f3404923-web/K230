@@ -1,8 +1,15 @@
-# K230 Pedestrian Phone Detection
-canmv-k230-dev-skill/
-*.pyc
-__pycache__/
+*.whl
+models/*.onnx
+models/*.kmodel
+dotnet-install.sh
 .DS_Store
-*.kmodel
-*.wav
-*.onnx
+.vscode/
+__pycache__/
+tools/fetch_*.py
+tools/list_*.py
+tools/wsl_*.sh
+docs/yahboom/*.html
+docs/yahboom/index.html
+docs/K230????/
+nncase-2.11.0-cp*.whl
+numpy-2.2.6-cp*.whl

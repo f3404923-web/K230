@@ -1,0 +1,4 @@
+
+---
+url: 'https://www.yahboom.com/searchdata'
+url: 'https://www.yahboom.com/searchdata'

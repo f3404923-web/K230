@@ -1,0 +1,4 @@
+interface:
+  display_name: "CANMV K230 开发"
+  short_description: "CANMV K230 嵌入式 AI 视觉开发全流程支持"
+  default_prompt: "帮助进行 CANMV K230 开发，包括 SDK 编译、固件烧录、MicroPython 脚本开发、AI 模型部署"
